@@ -12,11 +12,11 @@ Built:
 - [x] Shared library: TypeORM database module, bootstrap, response wrapper, health module
 - [x] TypeORM entities, each owned by its service: User (user-service), Wallet (wallet-service), Transaction and LedgerEntry (ledger-service)
 - [x] Per-service database migrations (`npm run migrate`)
-- [x] User Service: `POST /api/auth/register` (argon2 password hashing)
+- [x] User Service auth: `POST /api/auth/register` and `POST /api/auth/login` (both return `{ user, accessToken }`), `GET /api/auth/me` (argon2 password hashing, HS256 JWT)
+- [x] Shared `JwtAuthModule` + `JwtAuthGuard` + `@CurrentUser()` that any service can use to protect routes
 
 Not built yet:
 
-- [ ] Login, `GET /auth/me`, JWT issue and verify
 - [ ] Wallet endpoints and the User Service internal lookup
 - [ ] Ledger writes: deposit, withdraw, transfer, double-entry entries, balance query
 - [ ] Concurrency control and idempotency on ledger writes
@@ -86,7 +86,7 @@ This starts Postgres (`fintech-pg`) and Redis (`fintech-redis`) and creates the 
 cp .env.example .env
 ```
 
-The defaults match `docker-compose.yml`. Each service loads `.env` from the current working directory, so run the `nx` commands from the workspace root.
+The defaults match `docker-compose.yml`. Replace `JWT_SECRET` with a random value of at least 32 characters (`openssl rand -base64 48`); services refuse to start without one. Each service loads `.env` from the current working directory, so run the `nx` commands from the workspace root.
 
 ### Create the tables
 
