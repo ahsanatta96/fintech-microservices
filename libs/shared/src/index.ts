@@ -3,8 +3,3 @@ export * from './lib/database.config';
 export * from './lib/bootstrap';
 export * from './lib/health.module';
 export * from './lib/response';
-export * from './entities/user.entity';
-export * from './entities/wallet.entity';
-export * from './entities/transaction.entity';
-export * from './entities/ledger-entry.entity';
-export * from './entities/ledger.enums';

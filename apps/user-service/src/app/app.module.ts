@@ -1,9 +1,9 @@
 import {
   DatabaseModule,
   HealthModule,
-  User,
 } from '@fintech-microservices/shared/database';
 import { Module } from '@nestjs/common';
+import { User } from './entities';
 import {
   AuthController,
   AuthService,

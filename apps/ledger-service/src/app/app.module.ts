@@ -1,10 +1,9 @@
 import {
   DatabaseModule,
   HealthModule,
-  LedgerEntry,
-  Transaction,
 } from '@fintech-microservices/shared/database';
 import { Module } from '@nestjs/common';
+import { LedgerEntry, Transaction } from './entities';
 
 @Module({
   imports: [

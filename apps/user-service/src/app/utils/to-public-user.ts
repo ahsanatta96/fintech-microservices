@@ -1,4 +1,4 @@
-import { User } from '@fintech-microservices/shared/database';
+import { User } from '../entities';
 
 export type PublicUser = Omit<User, 'password'>;
 

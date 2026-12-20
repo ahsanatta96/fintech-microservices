@@ -1,4 +1,4 @@
-import { User } from '@fintech-microservices/shared/database';
+import { User } from './entities';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';

@@ -10,7 +10,7 @@ Built:
 - [x] `GET /api/health` on every service
 - [x] Docker Compose for Postgres and Redis, with one database per service created on first run
 - [x] Shared library: TypeORM database module, bootstrap, response wrapper, health module
-- [x] TypeORM entity definitions for User, Wallet, Transaction, LedgerEntry (no migrations yet, so the tables are not created)
+- [x] TypeORM entities, each owned by its service: User (user-service), Wallet (wallet-service), Transaction and LedgerEntry (ledger-service). No migrations yet, so the tables are not created.
 - [x] User Service: `POST /api/auth/register` (argon2 password hashing). Fails at runtime until migrations exist, because the `users` table is not created.
 
 Not built yet:
@@ -126,7 +126,7 @@ fintech-microservices/
 │   ├── ledger-service/
 │   └── notification-service/
 ├── libs/
-│   └── shared/                # shared TypeORM entities, DB module, bootstrap
+│   └── shared/                # infra only: DB module, bootstrap, response wrapper, health
 ├── docker/
 │   └── init-databases.sql
 ├── docker-compose.yml
@@ -138,10 +138,10 @@ fintech-microservices/
 
 These are design decisions. Items marked *(planned)* are not implemented yet.
 
-- **Database-per-service:** each service connects to its own database, with no cross-service foreign keys. Currently all entities live in `libs/shared`, so this is not yet enforced at the code level.
+- **Database-per-service:** each service connects to its own database and owns its entities under `apps/<service>/src/app/entities`. No cross-service foreign keys, and no service imports another service's entity.
 - **Double-entry ledger** *(planned)*: wallet balances will be derived from summing ledger entries, not stored on the wallet row
 - **Sync vs async communication** *(planned)*: REST for request/response between services, Redis pub/sub for events (e.g. `transaction.completed` fanning out to Notification Service)
-- **Money handling:** monetary columns are defined as `NUMERIC(20, 8)`, never floating point. The TypeScript entity fields are still typed as `number` and will be changed to `string`.
+- **Money handling:** monetary columns are `NUMERIC(20, 8)`, never floating point. The `pg` driver returns them as strings, and entity fields are typed `string` so precision is never lost to JS `number`.
 
 ## Common Issues
 
