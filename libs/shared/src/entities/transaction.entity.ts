@@ -2,12 +2,9 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinTable,
-  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Wallet } from './wallet.entity';
 
 @Entity('transactions')
 export class Transaction {
@@ -17,18 +14,14 @@ export class Transaction {
   @Column('uuid')
   walletId: string;
 
-  @ManyToOne(() => Wallet, { eager: false })
-  @JoinTable({ name: 'walletId' })
-  wallet: Wallet;
-
   @Column({ type: 'varchar', length: 50 })
   type: string;
 
   @Column({ type: 'varchar', length: 50 })
   status: string;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
-  idempotencyKey: string;
+  @Column({ type: 'varchar', length: 255, nullable: true, unique: true })
+  idempotencyKey: string | null;
 
   @CreateDateColumn()
   createdAt: Date;

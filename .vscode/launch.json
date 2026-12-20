@@ -4,24 +4,6 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug fintech-microservices with Nx",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["nx", "serve", "fintech-microservices"],
-      "env": {
-        "NODE_OPTIONS": "--inspect=9229"
-      },
-      "console": "integratedTerminal",
-      "internalConsoleOptions": "neverOpen",
-      "skipFiles": ["<node_internals>/**"],
-      "sourceMaps": true,
-      "outFiles": [
-        "${workspaceFolder}/apps/fintech-microservices/dist/**/*.(m|c|)js",
-        "!**/node_modules/**"
-      ]
-    },
-    {
-      "type": "node",
-      "request": "launch",
       "name": "Debug user-service with Nx",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["nx", "serve", "user-service"],
@@ -88,6 +70,24 @@
       "sourceMaps": true,
       "outFiles": [
         "${workspaceFolder}/dist/apps/notification-service/**/*.(m|c|)js",
+        "!**/node_modules/**"
+      ]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug api-gateway with Nx",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["nx", "serve", "api-gateway"],
+      "env": {
+        "NODE_OPTIONS": "--inspect=9229"
+      },
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/dist/apps/api-gateway/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
     }

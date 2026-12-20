@@ -1,15 +1,42 @@
 # Fintech Microservices
 
-Event-driven microservices ledger system built with NestJS, TypeORM, Postgres, and Redis.
+A microservices ledger system built with NestJS, TypeORM, Postgres, and Redis. **Work in progress:** see Status below for what actually exists today.
 
-## Overview
+## Status
+
+Built:
+
+- [x] Nx monorepo with five NestJS service shells (gateway, user, wallet, ledger, notification)
+- [x] `GET /api/health` on every service
+- [x] Docker Compose for Postgres and Redis, with one database per service created on first run
+- [x] Shared library: TypeORM database module, bootstrap, response wrapper, health module
+- [x] TypeORM entity definitions for User, Wallet, Transaction, LedgerEntry (no migrations yet, so the tables are not created)
+- [x] User Service: `POST /api/auth/register` (argon2 password hashing). Fails at runtime until migrations exist, because the `users` table is not created.
+
+Not built yet:
+
+- [ ] Database migrations
+- [ ] Login, `GET /auth/me`, JWT issue and verify
+- [ ] Wallet endpoints and the User Service internal lookup
+- [ ] Ledger writes: deposit, withdraw, transfer, double-entry entries, balance query
+- [ ] Concurrency control and idempotency on ledger writes
+- [ ] Outbox and Redis pub/sub (Redis runs in Docker, but no service connects to it)
+- [ ] Notification consumer
+- [ ] API Gateway routing (the gateway only serves its health check)
+- [ ] Tests
+
+## Design goals
+
+These describe the target design. Most of it is not implemented yet (see Status).
 
 - Database-per-service microservices architecture
 - Double-entry ledger accounting (balances derived from immutable ledger entries, never stored directly)
-- Inter-service communication (REST + Redis pub/sub)
+- Inter-service communication (REST for request/response, Redis pub/sub for events)
 - NestJS monorepo managed with Nx
 
 ## Services
+
+Responsibilities below are the planned ones. See Status for what each service does today.
 
 | Service              | Port | Responsibility                                     |
 | -------------------- | ---- | -------------------------------------------------- |
@@ -38,7 +65,7 @@ Event-driven microservices ledger system built with NestJS, TypeORM, Postgres, a
 ### Install
 
 ```bash
-git clone https://github.com/yourusername/fintech-microservices.git
+git clone https://github.com/ahsanatta96/fintech-microservices.git
 cd fintech-microservices
 npm install
 ```
@@ -46,24 +73,24 @@ npm install
 ### Start infrastructure
 
 ```bash
-docker start pg
-docker start fintech-redis
+docker compose up -d
 ```
 
-### Create databases (one-time)
-
-```bash
-docker exec -it pg psql -U postgres -c "CREATE DATABASE fintech_user_service;"
-docker exec -it pg psql -U postgres -c "CREATE DATABASE fintech_wallet_service;"
-docker exec -it pg psql -U postgres -c "CREATE DATABASE fintech_ledger_service;"
-docker exec -it pg psql -U postgres -c "CREATE DATABASE fintech_notification_service;"
-```
+This starts Postgres (`fintech-pg`) and Redis (`fintech-redis`) and creates the service databases on first run.
 
 ### Environment variables
 
-A `.env` file is included at the workspace root with database and Redis connection settings. Update credentials there if your local setup differs.
+`.env` is gitignored and is not in the repository. Create it from the example:
+
+```bash
+cp .env.example .env
+```
+
+The defaults match `docker-compose.yml`. Each service loads `.env` from the current working directory, so run the `nx` commands from the workspace root.
 
 ## Running
+
+Each service exposes a health check at `/api/health`. Note that services with a database (user, wallet, ledger) need Postgres running to start.
 
 Start a single service:
 
@@ -71,7 +98,7 @@ Start a single service:
 npx nx serve user-service
 ```
 
-Start all services, each in its own terminal:
+Start all services in separate terminals:
 
 ```bash
 npx nx serve api-gateway
@@ -99,33 +126,37 @@ fintech-microservices/
 │   ├── ledger-service/
 │   └── notification-service/
 ├── libs/
-│   └── shared/
-│       └── database/          # shared TypeORM entities and config
-├── .env
+│   └── shared/                # shared TypeORM entities, DB module, bootstrap
+├── docker/
+│   └── init-databases.sql
+├── docker-compose.yml
+├── .env.example               # copy to .env (gitignored)
 └── nx.json
 ```
 
 ## Architecture Notes
 
-- **Database-per-service:** each service owns its schema, no cross-service DB access
-- **Double-entry ledger:** wallet balances are derived from summing ledger entries, not stored/updated directly, which avoids race conditions
-- **Sync vs async communication:** REST for request-response between services, Redis pub/sub for event-driven flows (e.g. `transaction.completed` fanning out to Notification Service)
-- **Money handling:** all monetary amounts use `NUMERIC(20, 8)`, never floating point
+These are design decisions. Items marked *(planned)* are not implemented yet.
+
+- **Database-per-service:** each service connects to its own database, with no cross-service foreign keys. Currently all entities live in `libs/shared`, so this is not yet enforced at the code level.
+- **Double-entry ledger** *(planned)*: wallet balances will be derived from summing ledger entries, not stored on the wallet row
+- **Sync vs async communication** *(planned)*: REST for request/response between services, Redis pub/sub for events (e.g. `transaction.completed` fanning out to Notification Service)
+- **Money handling:** monetary columns are defined as `NUMERIC(20, 8)`, never floating point. The TypeScript entity fields are still typed as `number` and will be changed to `string`.
 
 ## Common Issues
 
 **Postgres connection refused**
 
 ```bash
-docker ps | grep pg
-docker start pg
+docker compose ps
+docker compose up -d postgres
 ```
 
 **Redis connection error**
 
 ```bash
-docker ps | grep fintech-redis
-docker start fintech-redis
+docker compose ps
+docker compose up -d redis
 ```
 
 **Port already in use**

@@ -1,10 +1,18 @@
+import {
+  DatabaseModule,
+  HealthModule,
+  LedgerEntry,
+  Transaction,
+} from '@fintech-microservices/shared/database';
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    HealthModule.register('ledger-service'),
+    DatabaseModule.forService(
+      process.env.LEDGER_SERVICE_DB || 'fintech_ledger_service',
+      [Transaction, LedgerEntry],
+    ),
+  ],
 })
 export class AppModule {}
