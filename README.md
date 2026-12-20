@@ -14,10 +14,11 @@ Built:
 - [x] Per-service database migrations (`npm run migrate`)
 - [x] User Service auth: `POST /api/auth/register` and `POST /api/auth/login` (both return `{ user, accessToken }`), `GET /api/auth/me` (argon2 password hashing, HS256 JWT)
 - [x] Shared `JwtAuthModule` + `JwtAuthGuard` + `@CurrentUser()` that any service can use to protect routes
+- [x] Wallet Service: `POST /api/wallets`, `GET /api/wallets/:id`, `GET /api/users/:userId/wallets` (JWT, owner only), `GET /api/internal/wallets/:id`
+- [x] User Service: `GET /api/internal/users/:id`, called by Wallet Service to validate the user on wallet creation (timeout, 503 when User Service is down)
 
 Not built yet:
 
-- [ ] Wallet endpoints and the User Service internal lookup
 - [ ] Ledger writes: deposit, withdraw, transfer, double-entry entries, balance query
 - [ ] Concurrency control and idempotency on ledger writes
 - [ ] Outbox and Redis pub/sub (Redis runs in Docker, but no service connects to it)

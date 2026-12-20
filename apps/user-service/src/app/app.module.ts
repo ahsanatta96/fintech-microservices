@@ -8,6 +8,7 @@ import { getDatabaseOptions } from './database';
 import {
   AuthController,
   AuthService,
+  InternalUserController,
   UserController,
   UserService,
 } from './index';
@@ -18,7 +19,7 @@ import {
     DatabaseModule.forService(getDatabaseOptions()),
     JwtAuthModule,
   ],
-  controllers: [AuthController, UserController],
+  controllers: [AuthController, UserController, InternalUserController],
   providers: [AuthService, UserService],
 })
 export class AppModule {}
