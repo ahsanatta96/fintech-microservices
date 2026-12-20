@@ -32,6 +32,6 @@ export class LedgerEntry {
   @Column({ type: 'varchar', length: 10 })
   currency: string;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 }

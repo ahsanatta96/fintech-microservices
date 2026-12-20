@@ -17,9 +17,9 @@ export class Wallet {
   @Column({ type: 'varchar', length: 10 })
   currency: string;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: 'timestamptz' })
   updatedAt: Date;
 }
