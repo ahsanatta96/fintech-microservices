@@ -326,5 +326,4 @@ Many gateway routes are proxies of the same downstream paths.
 
 ## Related docs
 
-- [OVERVIEW.md](../OVERVIEW.md) — project scope and success criteria
 - [README.md](../README.md) — setup and architecture notes
