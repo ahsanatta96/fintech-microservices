@@ -3,7 +3,7 @@ import {
   HealthModule,
 } from '@fintech-microservices/shared/database';
 import { Module } from '@nestjs/common';
-import { User } from './entities';
+import { getDatabaseOptions } from './database';
 import {
   AuthController,
   AuthService,
@@ -14,10 +14,7 @@ import {
 @Module({
   imports: [
     HealthModule.register('user-service'),
-    DatabaseModule.forService(
-      process.env.USER_SERVICE_DB || 'fintech_user_service',
-      [User],
-    ),
+    DatabaseModule.forService(getDatabaseOptions()),
   ],
   controllers: [AuthController, UserController],
   providers: [AuthService, UserService],

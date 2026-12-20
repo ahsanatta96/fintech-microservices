@@ -64,6 +64,14 @@
           "buildTarget": "wallet-service:build:production"
         }
       }
+    },
+    "migrate": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node dist/apps/wallet-service/migrate.js",
+        "forwardAllArgs": true
+      }
     }
   }
 }

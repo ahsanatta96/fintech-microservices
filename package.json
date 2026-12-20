@@ -2,7 +2,9 @@
   "name": "@fintech-microservices/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "migrate": "nx run-many -t migrate"
+  },
   "private": true,
   "dependencies": {
     "@nestjs/common": "^11.0.0",

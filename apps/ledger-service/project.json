@@ -64,6 +64,14 @@
           "buildTarget": "ledger-service:build:production"
         }
       }
+    },
+    "migrate": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node dist/apps/ledger-service/migrate.js",
+        "forwardAllArgs": true
+      }
     }
   }
 }
